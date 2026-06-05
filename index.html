@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>학교에서 일어난 일</title>
+  <style>
+    /* 파스텔톤 부드러운 UI 디자인 */
+    :root {
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --primary: #aec6cf; /* 파스텔 블루 */
+      --secondary: #ffb7b2; /* 파스텔 핑크 */
+      --accent: #b2e2e2; /* 파스텔 민트 */
+      --text-color: #5d6d7e;
+      --text-dark: #2c3e50;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nanum Gothic', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-color);
+    }
+
+    /* 세로가 긴 모바일 카드 형태 레이아웃 */
+    .card-container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 390px; /* 아이폰 가로 사이즈 기준 */
+      height: 700px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 상단 영역 */
+    .header {
+      padding: 24px 20px 10px 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.2rem;
+      color: var(--text-dark);
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    /* 동그라미 없는 깔끔한 진행 상태 바 */
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background-color: #f0f3f4;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 16.6%; /* 6단계 분할 */
+      background-color: var(--primary);
+      transition: width 0.4s ease;
+    }
+
+    /* 메인 콘텐츠 영역 (화면 전환) */
+    .content {
+      flex: 1;
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.5s ease;
+      height: 100%;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step.active {
+      display: flex;
+    }
+
+    .step h2 {
+      font-size: 1.4rem;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* 입력 폼 스타일 */
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e5e8e8;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      height: 180px;
+      resize: none;
+    }
+
+    /* 친구 추가 기능용 UI */
+    .friend-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .friend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .friend-tag {
+      background-color: var(--accent);
+      color: var(--text-dark);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .friend-tag span {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* 버튼 공통 스타일 */
+    .btn {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    /* 화면 1 전용 큰 선택 버튼 */
+    .big-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-big {
+      background-color: #f0f4f8;
+      color: var(--text-dark);
+      padding: 20px;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      border: 2px solid transparent;
+    }
+
+    .btn-big:active {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    /* 하단 네비게이션 버튼 영역 */
+    .footer-buttons {
+      padding: 20px 24px 30px 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-prev {
+      background-color: #f0f3f4;
+      color: var(--text-color);
+      flex: 1;
+    }
+
+    .btn-next {
+      background-color: var(--primary);
+      color: white;
+      flex: 2;
+    }
+
+    .btn-submit {
+      background-color: var(--secondary);
+      color: white;
+      flex: 2;
+      display: none;
+    }
+
+    /* 완료 화면 스타일 */
+    .success-view {
+      text-align: center;
+    }
+
+    .success-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      display: block;
+      animation: pop 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); }
+      80% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-container">
+    <div class="header" id="headerArea">
+      <h1>학교에서 일어난 일</h1>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      
+      <div class="step active" id="step1">
+        <h2>속상한 마음을<br>'행감바'로 먼저 표현해 보았나요?</h2>
+        <div class="big-btn-group">
+          <button class="btn btn-big" onclick="nextStep()">네, 해봤어요 😊</button>
+          <button class="btn btn-big" onclick="nextStep()">아니요, 안해봤어요 😢</button>
+        </div>
+      </div>
+
+      <div class="step" id="step2">
+        <h2>언제 일어난 일인가요?</h2>
+        <input type="date" id="eventDate">
+      </div>
+
+      <div class="step" id="step3">
+        <h2>당신의 이름은 무엇인가요?</h2>
+        <input type="text" id="userName" placeholder="이름을 적어주세요">
+      </div>
+
+      <div class="step" id="step4">
+        <h2>관련된 친구가 있나요?</h2>
+        <div class="friend-input-group">
+          <input type="text" id="friendName" placeholder="친구 이름 입력">
+          <button class="btn" style="background-color: var(--primary); color:white;" onclick="addFriend()">추가</button>
+        </div>
+        <div class="friend-list" id="friendList"></div>
+      </div>
+
+      <div class="step" id="step5">
+        <h2>어떤 일이 있었나요?</h2>
+        <textarea id="eventContent" placeholder="속상했던 상황을 자세히 이야기해 주세요."></textarea>
+      </div>
+
+      <div class="step" id="step6">
+        <h2>선생님에게 어떤 도움이<br>필요한가요?</h2>
+        <input type="text" id="helpRequest" placeholder="예: 선생님이 얘기를 들어주세요, 화해하고 싶어요 등">
+      </div>
+
+      <div class="step" id="stepSuccess">
+        <div class="success-view">
+          <span class="success-icon">🎉</span>
+          <h2>잘 전달되었어요!</h2>
+          <p style="margin-top:10px; color:var(--text-color);">선생님이 카드를 읽고<br>꼭 도와줄게요. 조금만 기다려요!</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-buttons" id="footerArea">
+      <button class="btn btn-prev" id="btnPrev" onclick="prevStep()" style="visibility: hidden;">이전</button>
+      <button class="btn btn-next" id="btnNext" onclick="nextStep()">다음</button>
+      <button class="btn btn-submit" id="btnSubmit" onclick="submitData()">제출하기</button>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const totalSteps = 6;
+    let addedFriends = [];
+
+    // 오늘 날짜 기본값 세팅 (화면 2용)
+    document.getElementById('eventDate').value = new Date().toISOString().substring(0, 10);
+
+    // 화면 업데이트 함수
+    function updateUI() {
+      // 모든 단계 숨기기
+      for(let i=1; i<=totalSteps; i++) {
+        document.getElementById(`step${i}`).classList.remove('active');
+      }
+      
+      // 현재 단계 활성화
+      document.getElementById(`step${currentStep}`).classList.add('active');
+
+      // 진행 상태 바 업데이트
+      const progressPercent = (currentStep / totalSteps) * 100;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+      // 하단 버튼 제어 로직
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnSubmit = document.getElementById('btnSubmit');
+
+      // 1단계에서는 '이전' 버튼 숨김
+      if (currentStep === 1) {
+        btnPrev.style.visibility = 'hidden';
+      } else {
+        btnPrev.style.visibility = 'visible';
+      }
+
+      // 화면 1은 큰 버튼 선택으로 넘어가므로 하단 '다음' 버튼을 숨기거나 보이게 처리
+      if (currentStep === 1) {
+        btnNext.style.display = 'none';
+      } else if (currentStep === totalSteps) {
+        btnNext.style.display = 'none';
+        btnSubmit.style.display = 'block';
+      } else {
+        btnNext.style.display = 'block';
+        btnSubmit.style.display = 'none';
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        updateUI();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateUI();
+      }
+    }
+
+    // 친구 추가 로직 (화면 4)
+    function addFriend() {
+      const input = document.getElementById('friendName');
+      const name = input.value.trim();
+      if (name && !addedFriends.includes(name)) {
+        addedFriends.push(name);
+        renderFriends();
+        input.value = '';
+      }
+    }
+
+    function removeFriend(name) {
+      addedFriends = addedFriends.filter(f => f !== name);
+      renderFriends();
+    }
+
+    function renderFriends() {
+      const listContainer = document.getElementById('friendList');
+      listContainer.innerHTML = '';
+      addedFriends.forEach(name => {
+        const tag = document.createElement('div');
+        tag.className = 'friend-tag';
+        tag.innerHTML = `${name} <span onclick="removeFriend('${name}')">&times;</span>`;
+        listContainer.appendChild(tag);
+      });
+    }
+
+    // 최종 데이터 제출 (Apps Script 연결)
+    function submitData() {
+      const btnSubmit = document.getElementById('btnSubmit');
+      btnSubmit.innerText = "보내는 중...";
+      btnSubmit.disabled = true;
+
+      // 시트에 보낼 데이터 조립
+      const formData = {
+        date: document.getElementById('eventDate').value,
+        name: document.getElementById('userName').value || "익명",
+        friends: addedFriends.join(', ') || "없음",
+        content: document.getElementById('eventContent').value,
+        help: document.getElementById('helpRequest').value
+      };
+
+      // 구글 앱스스크립트 함수 호출
+      google.script.run
+        .withSuccessHandler(function(response) {
+          // 성공 시 UI 전환
+          document.getElementById('headerArea').style.display = 'none';
+          document.getElementById('footerArea').style.display = 'none';
+          document.getElementById(`step${totalSteps}`).classList.remove('active');
+          document.getElementById('stepSuccess').classList.add('active');
+        })
+        .withFailureHandler(function(error) {
+          alert("오류가 발생했어요. 다시 시도해 주세요: " + error);
+          btnSubmit.innerText = "제출하기";
+          btnSubmit.disabled = false;
+        })
+        .saveToSheet(formData);
+    }
+
+    // 초기 UI 실행
+    updateUI();
+  </script>
+</body>
+</html>
